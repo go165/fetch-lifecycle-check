@@ -1,0 +1,40 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium firefox
+      - if: runner.os == 'Windows'
+        run: npx playwright install chromium firefox
+      - run: npm test
+      - name: Pack and exercise a clean consumer
+        shell: bash
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          consumer=$(mktemp -d)
+          cd "$consumer"
+          printf '%s\n' '{"private":true,"type":"module"}' > package.json
+          npm install --ignore-scripts "$RUNNER_TEMP/fetch-lifecycle-check-0.1.0.tgz"
+          node --input-type=module -e "import { createFetchFixture } from 'fetch-lifecycle-check'; await (await createFetchFixture()).close();"
+          node node_modules/fetch-lifecycle-check/examples/lifecycle.js

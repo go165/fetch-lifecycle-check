@@ -1,0 +1,22 @@
+{
+  "name": "fetch-lifecycle-check",
+  "version": "0.1.0",
+  "description": "A loopback HTTP fixture for testing real Fetch response lifecycles",
+  "type": "module",
+  "license": "MIT",
+  "author": "go165",
+  "engines": { "node": ">=22" },
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "import": "./src/index.js" }
+  },
+  "files": ["src", "examples", "CHANGELOG.md"],
+  "scripts": {
+    "test": "node --test test/node.test.js && playwright test",
+    "test:node": "node --test test/node.test.js",
+    "test:browser": "playwright test",
+    "example": "node examples/lifecycle.js"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/go165/fetch-lifecycle-check.git" },
+  "keywords": ["fetch", "readable-stream", "http", "testing", "playwright"],
+  "devDependencies": { "@playwright/test": "1.64.1" }
+}
